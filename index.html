@@ -344,6 +344,105 @@
     color:rgba(255,220,170,.6);
   }
 
+  /* ---------- 可选小游戏（独立于五幕主流程） ---------- */
+  #playGame{
+    margin-top:2px;
+    color:rgba(255,220,170,.72);
+  }
+  .game-layer{
+    position:fixed;inset:0;z-index:30;
+    display:flex;align-items:center;justify-content:center;
+    padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+    background:rgba(4,3,16,.76);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .35s ease,visibility 0s linear .35s;
+  }
+  .game-layer.open{
+    opacity:1;visibility:visible;pointer-events:auto;
+    transition:opacity .35s ease,visibility 0s;
+  }
+  .game-panel{
+    width:min(100%,460px);
+    padding:20px;
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:28px;
+    background:linear-gradient(155deg,rgba(34,25,65,.97),rgba(10,8,29,.98));
+    box-shadow:0 30px 100px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+    transform:translateY(18px) scale(.98);
+    transition:transform .4s cubic-bezier(.2,.8,.2,1);
+  }
+  .game-layer.open .game-panel{transform:none;}
+  .game-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .game-kicker{
+    font-family:var(--serif-en);font-size:10px;letter-spacing:.24em;
+    color:rgba(255,220,170,.52);margin-bottom:5px;
+  }
+  .game-title{font-family:var(--serif-cn);font-size:22px;font-weight:400;letter-spacing:.1em;}
+  .game-close{
+    width:38px;height:38px;border-radius:50%;cursor:pointer;
+    border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);
+    color:rgba(255,255,255,.68);font:24px/1 var(--sans);
+    transition:background .2s ease,color .2s ease;
+  }
+  .game-close:hover{background:rgba(255,255,255,.12);color:#fff;}
+  .game-screen{
+    position:relative;height:clamp(280px,52vh,470px);
+    overflow:hidden;border-radius:20px;touch-action:none;
+    border:1px solid rgba(255,255,255,.10);
+    background:
+      radial-gradient(circle at 50% 110%,rgba(145,92,220,.25),transparent 54%),
+      linear-gradient(180deg,rgba(7,6,26,.45),rgba(16,11,40,.82));
+  }
+  .game-screen.bump{animation:gameBump .2s linear;}
+  @keyframes gameBump{
+    0%,100%{transform:translateX(0);}
+    30%{transform:translateX(-5px);}
+    65%{transform:translateX(5px);}
+  }
+  #gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  .game-hud{
+    position:absolute;z-index:2;left:16px;right:16px;top:13px;
+    display:grid;grid-template-columns:1fr 1fr 1fr;pointer-events:none;
+  }
+  .game-stat{display:flex;flex-direction:column;gap:3px;text-align:left;}
+  .game-stat:nth-child(2){text-align:center;}
+  .game-stat:nth-child(3){text-align:right;}
+  .game-stat span{font-size:9px;letter-spacing:.16em;color:rgba(255,255,255,.38);}
+  .game-stat strong{font-family:var(--serif-en);font-size:20px;font-weight:400;color:#fff;font-variant-numeric:tabular-nums;}
+  #gameCombo{color:var(--gold);}
+  .game-time-track{
+    position:absolute;z-index:2;left:16px;right:16px;top:57px;height:2px;
+    overflow:hidden;border-radius:99px;background:rgba(255,255,255,.08);pointer-events:none;
+  }
+  #gameTimeBar{width:100%;height:100%;transform-origin:left;background:linear-gradient(90deg,var(--pink),var(--gold));}
+  .game-card{
+    position:absolute;inset:0;z-index:3;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:58px 28px 24px;text-align:center;
+    background:rgba(8,6,27,.70);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+    opacity:1;visibility:visible;
+    transition:opacity .3s ease,visibility 0s;
+  }
+  .game-card.is-hidden{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s linear .3s;}
+  .game-card h3{font-family:var(--serif-cn);font-size:25px;font-weight:400;letter-spacing:.08em;color:#fff;}
+  .game-card p{margin-top:13px;font-size:12px;line-height:1.9;letter-spacing:.06em;color:rgba(255,255,255,.56);}
+  .game-rules{
+    display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px;
+  }
+  .game-rules span{
+    padding:6px 10px;border-radius:99px;font-size:10px;letter-spacing:.05em;
+    color:rgba(255,255,255,.66);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);
+  }
+  .game-card .btn{margin-top:24px;padding:13px 28px;font-size:13px;}
+  .game-result-score{
+    margin-top:14px;font-family:var(--serif-en);font-size:58px;line-height:1;color:var(--gold);
+    text-shadow:0 0 30px rgba(255,210,140,.28);
+  }
+  .game-result-best{margin-top:10px !important;color:rgba(255,220,170,.62) !important;}
+  .game-card .link{margin-top:5px;padding:9px 16px;}
+  .game-foot{margin-top:12px;text-align:center;font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.34);line-height:1.7;}
+
   @media (max-height:640px){
     .cake-wrap{margin:26px 0 16px;}
     .cake{transform:scale(.86);transform-origin:50% 100%;}
@@ -420,12 +519,50 @@
       <p class="final-sub fade" style="--d:.5s">Ais · Happy Birthday<br>很高兴认识你</p>
       <p class="final-by fade" style="--d:.72s">by yuebi</p>
       <button class="link fade" id="replay" style="--d:.95s">再看一遍 ✦</button>
+      <button class="link fade" id="playGame" style="--d:1.08s">生日星光挑战 · 20 秒</button>
     </section>
 
   </main>
 
   <div class="dots" id="dots"><span></span><span></span><span></span><span></span><span></span></div>
   <canvas id="fx"></canvas>
+
+  <!-- 可选小游戏：只从结尾进入，不插入或改变原五幕流程 -->
+  <div class="game-layer" id="gameLayer" aria-hidden="true">
+    <section class="game-panel" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+      <div class="game-head">
+        <div>
+          <p class="game-kicker">A LITTLE BIRTHDAY GAME</p>
+          <h2 class="game-title" id="gameTitle">接住生日星光</h2>
+        </div>
+        <button class="game-close" id="closeGame" aria-label="关闭小游戏">×</button>
+      </div>
+      <div class="game-screen" id="gameScreen">
+        <canvas id="gameCanvas" aria-label="移动小蛋糕接住礼物，避开乌云"></canvas>
+        <div class="game-hud">
+          <div class="game-stat"><span>星光值</span><strong id="gameScore">0</strong></div>
+          <div class="game-stat"><span>剩余时间</span><strong id="gameTime">20.0</strong></div>
+          <div class="game-stat"><span>得分倍率</span><strong id="gameCombo">×1</strong></div>
+        </div>
+        <div class="game-time-track"><div id="gameTimeBar"></div></div>
+        <div class="game-card" id="gameIntro">
+          <h3>把好运装进口袋</h3>
+          <p>移动小蛋糕，接住落下的礼物。<br>连续接中能提高倍率，金色星星会带来双倍得分。</p>
+          <div class="game-rules"><span>20 秒一局</span><span>连击最高 ×4</span><span>避开小乌云</span></div>
+          <button class="btn" id="startGame">开始接星光</button>
+        </div>
+        <div class="game-card is-hidden" id="gameResult">
+          <h3 id="gameResultTitle">好运收藏家</h3>
+          <div class="game-result-score" id="gameFinalScore">0</div>
+          <p id="gameResultText">这一整年的好运，都被你接住了。</p>
+          <p class="game-result-best" id="gameBest">最高纪录 0</p>
+          <button class="btn" id="restartGame">再玩一次</button>
+          <button class="link" id="gameDone">收下祝福</button>
+        </div>
+      </div>
+      <p class="game-foot">手指拖动 / 鼠标移动 / 方向键 ← →<br>接到金色星星后，双倍得分持续 3 秒</p>
+    </section>
+  </div>
 
 <script>
 (function(){
@@ -838,6 +975,423 @@
     parts.length = 0;
     show(0);
   });
+
+  /* ================= 结尾可选 · 20 秒星光挑战 ================= */
+  var gameLayer = document.getElementById('gameLayer');
+  var gameScreen = document.getElementById('gameScreen');
+  var gameCanvas = document.getElementById('gameCanvas');
+  var gctx = gameCanvas.getContext('2d');
+  var gameIntro = document.getElementById('gameIntro');
+  var gameResult = document.getElementById('gameResult');
+  var scoreEl = document.getElementById('gameScore');
+  var timeEl = document.getElementById('gameTime');
+  var comboEl = document.getElementById('gameCombo');
+  var timeBar = document.getElementById('gameTimeBar');
+  var playGameBtn = document.getElementById('playGame');
+  var gw = 0, gh = 0, gameDPR = 1;
+  var gameRunning = false, gameRAF = 0, gameLast = 0, resultTimer = 0;
+  var score = 0, combo = 0, remaining = 20, spawnIn = 0, boost = 0, bestScore = 0;
+  var gameItems = [], gameParts = [], gameFloaters = [], gameStars = [];
+  var player = { x: 0, target: 0, w: 80 };
+  var keys = { left: false, right: false };
+  var giftColors = ['#ff9fc4', '#b79bff', '#ffdca8', '#9fd6ff', '#ffb07a'];
+
+  try { bestScore = Number(localStorage.getItem('ais-birthday-star-best')) || 0; } catch (e) {}
+
+  function sizeGame(){
+    var rect = gameScreen.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    gw = rect.width;
+    gh = rect.height;
+    gameDPR = Math.min(window.devicePixelRatio || 1, 2);
+    gameCanvas.width = Math.round(gw * gameDPR);
+    gameCanvas.height = Math.round(gh * gameDPR);
+    gctx.setTransform(gameDPR, 0, 0, gameDPR, 0, 0);
+    if (!player.x) player.x = player.target = gw / 2;
+    player.x = Math.max(player.w / 2, Math.min(gw - player.w / 2, player.x));
+    player.target = Math.max(player.w / 2, Math.min(gw - player.w / 2, player.target));
+    gameStars = [];
+    for (var i = 0; i < 32; i++){
+      gameStars.push({ x: Math.random() * gw, y: rand(70, gh - 30), r: rand(.5, 1.4), a: rand(.12, .48) });
+    }
+    drawGame();
+  }
+
+  function multiplier(){ return Math.min(4, 1 + Math.floor(combo / 5)); }
+
+  function updateGameHud(){
+    scoreEl.textContent = score;
+    timeEl.textContent = Math.max(0, remaining).toFixed(1);
+    comboEl.textContent = '×' + (multiplier() * (boost > 0 ? 2 : 1));
+    timeBar.style.transform = 'scaleX(' + Math.max(0, remaining / 20) + ')';
+  }
+
+  function roundRectPath(x, y, w, h, r){
+    r = Math.min(r, w / 2, h / 2);
+    gctx.beginPath();
+    gctx.moveTo(x + r, y);
+    gctx.lineTo(x + w - r, y);
+    gctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    gctx.lineTo(x + w, y + h - r);
+    gctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    gctx.lineTo(x + r, y + h);
+    gctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    gctx.lineTo(x, y + r);
+    gctx.quadraticCurveTo(x, y, x + r, y);
+    gctx.closePath();
+  }
+
+  function drawStarPath(r){
+    gctx.beginPath();
+    for (var i = 0; i < 10; i++){
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      var radius = i % 2 ? r * .45 : r;
+      var x = Math.cos(a) * radius;
+      var y = Math.sin(a) * radius;
+      if (i === 0) gctx.moveTo(x, y); else gctx.lineTo(x, y);
+    }
+    gctx.closePath();
+  }
+
+  function drawItem(it){
+    gctx.save();
+    gctx.translate(it.x, it.y);
+    gctx.rotate(it.rot);
+    if (it.kind === 'star'){
+      gctx.shadowColor = '#ffd27d';
+      gctx.shadowBlur = 22;
+      gctx.fillStyle = '#ffe5a5';
+      drawStarPath(it.r);
+      gctx.fill();
+      gctx.shadowBlur = 0;
+      gctx.fillStyle = '#fff8dc';
+      drawStarPath(it.r * .48);
+      gctx.fill();
+    } else if (it.kind === 'cloud'){
+      gctx.fillStyle = 'rgba(151,151,183,.88)';
+      gctx.beginPath();
+      gctx.arc(-12, 3, 11, 0, TAU);
+      gctx.arc(0, -5, 15, 0, TAU);
+      gctx.arc(14, 3, 11, 0, TAU);
+      gctx.fill();
+      gctx.fillRect(-13, 2, 28, 11);
+      gctx.strokeStyle = 'rgba(194,196,225,.65)';
+      gctx.lineWidth = 2;
+      gctx.lineCap = 'round';
+      gctx.beginPath();
+      gctx.moveTo(-9, 19); gctx.lineTo(-12, 24);
+      gctx.moveTo(3, 19); gctx.lineTo(0, 24);
+      gctx.moveTo(14, 18); gctx.lineTo(11, 23);
+      gctx.stroke();
+    } else {
+      var r = it.r;
+      gctx.shadowColor = it.c;
+      gctx.shadowBlur = 12;
+      gctx.fillStyle = it.c;
+      roundRectPath(-r, -r * .72, r * 2, r * 1.55, 4);
+      gctx.fill();
+      gctx.shadowBlur = 0;
+      gctx.fillStyle = 'rgba(255,255,255,.18)';
+      roundRectPath(-r - 2, -r, r * 2 + 4, r * .48, 4);
+      gctx.fill();
+      gctx.fillStyle = '#fff0cf';
+      gctx.fillRect(-2.2, -r, 4.4, r * 1.82);
+      gctx.strokeStyle = '#fff0cf';
+      gctx.lineWidth = 3;
+      gctx.beginPath();
+      gctx.ellipse(-5, -r - 3, 5, 3.5, -.45, 0, TAU);
+      gctx.ellipse(5, -r - 3, 5, 3.5, .45, 0, TAU);
+      gctx.stroke();
+    }
+    gctx.restore();
+  }
+
+  function drawPlayer(){
+    var x = player.x, y = gh - 22;
+    gctx.save();
+    if (boost > 0){
+      gctx.globalAlpha = .24 + Math.sin(performance.now() / 90) * .06;
+      gctx.fillStyle = '#ffdca8';
+      gctx.beginPath();
+      gctx.arc(x, y - 35, 58, 0, TAU);
+      gctx.fill();
+      gctx.globalAlpha = 1;
+    }
+    gctx.shadowColor = 'rgba(255,155,200,.35)';
+    gctx.shadowBlur = 18;
+    gctx.fillStyle = 'rgba(255,255,255,.18)';
+    gctx.beginPath();
+    gctx.ellipse(x, y, 48, 8, 0, 0, TAU);
+    gctx.fill();
+    gctx.shadowBlur = 0;
+    gctx.fillStyle = '#b79bff';
+    roundRectPath(x - 36, y - 29, 72, 26, 8);
+    gctx.fill();
+    gctx.fillStyle = '#ff9fc4';
+    roundRectPath(x - 25, y - 51, 50, 24, 7);
+    gctx.fill();
+    gctx.fillStyle = '#fff1df';
+    gctx.beginPath();
+    gctx.ellipse(x, y - 50, 25, 7, 0, 0, TAU);
+    gctx.fill();
+    gctx.fillStyle = '#fff0cf';
+    roundRectPath(x - 3, y - 72, 6, 20, 2);
+    gctx.fill();
+    gctx.fillStyle = '#ffd17c';
+    gctx.shadowColor = '#ffb65e';
+    gctx.shadowBlur = 12;
+    gctx.beginPath();
+    gctx.ellipse(x, y - 78, 4, 7 + Math.sin(performance.now() / 80), 0, 0, TAU);
+    gctx.fill();
+    gctx.restore();
+  }
+
+  function drawGame(){
+    if (!gw || !gh) return;
+    gctx.clearRect(0, 0, gw, gh);
+    for (var i = 0; i < gameStars.length; i++){
+      var s = gameStars[i];
+      gctx.globalAlpha = s.a;
+      gctx.fillStyle = '#fff4df';
+      gctx.beginPath();
+      gctx.arc(s.x, s.y, s.r, 0, TAU);
+      gctx.fill();
+    }
+    gctx.globalAlpha = 1;
+    gctx.strokeStyle = 'rgba(255,255,255,.06)';
+    gctx.beginPath();
+    gctx.moveTo(18, gh - 14); gctx.lineTo(gw - 18, gh - 14);
+    gctx.stroke();
+    gameItems.forEach(drawItem);
+    drawPlayer();
+    for (var j = 0; j < gameParts.length; j++){
+      var p = gameParts[j];
+      gctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      gctx.fillStyle = p.c;
+      gctx.beginPath();
+      gctx.arc(p.x, p.y, p.r, 0, TAU);
+      gctx.fill();
+    }
+    gctx.textAlign = 'center';
+    gctx.font = '600 14px ' + getComputedStyle(document.body).fontFamily;
+    for (var k = 0; k < gameFloaters.length; k++){
+      var f = gameFloaters[k];
+      gctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+      gctx.fillStyle = f.c;
+      gctx.fillText(f.text, f.x, f.y);
+    }
+    gctx.globalAlpha = 1;
+  }
+
+  function spawnItem(){
+    var roll = Math.random();
+    var kind = roll < .11 ? 'star' : (roll < .27 ? 'cloud' : 'gift');
+    var scale = gh / 400;
+    var elapsed = 20 - remaining;
+    gameItems.push({
+      kind: kind,
+      x: rand(28, gw - 28), y: -28,
+      r: kind === 'star' ? 17 : (kind === 'cloud' ? 18 : rand(13, 17)),
+      vy: (rand(125, 165) + elapsed * 2.8) * scale,
+      vx: rand(-16, 16) * scale,
+      rot: rand(-.25, .25), vr: rand(-.8, .8),
+      c: pick(giftColors)
+    });
+  }
+
+  function burstAt(x, y, color, amount){
+    for (var i = 0; i < amount; i++){
+      var a = rand(0, TAU), speed = rand(35, 105);
+      gameParts.push({
+        x: x, y: y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+        r: rand(1.5, 3), c: color || pick(giftColors), life: .65, maxLife: .65
+      });
+    }
+  }
+
+  function floatText(x, y, text, color){
+    gameFloaters.push({ x: x, y: y, text: text, c: color || '#fff3d5', life: .85, maxLife: .85 });
+  }
+
+  function catchItem(it){
+    if (it.kind === 'cloud'){
+      score = Math.max(0, score - 20);
+      combo = 0;
+      burstAt(it.x, gh - 76, '#aaa9c7', 10);
+      floatText(player.x, gh - 105, '-20', '#c4c4dc');
+      gameScreen.classList.remove('bump');
+      void gameScreen.offsetWidth;
+      gameScreen.classList.add('bump');
+      return;
+    }
+    combo++;
+    var points = (it.kind === 'star' ? 50 : 10) * multiplier() * (boost > 0 ? 2 : 1);
+    score += points;
+    burstAt(it.x, it.y, it.kind === 'star' ? '#ffe5a5' : it.c, it.kind === 'star' ? 18 : 9);
+    floatText(it.x, it.y - 12, '+' + points, it.kind === 'star' ? '#ffe5a5' : '#fff3d5');
+    if (it.kind === 'star'){
+      boost = 3;
+      floatText(player.x, gh - 112, '星光双倍', '#ffdca8');
+    } else if (combo % 5 === 0){
+      floatText(player.x, gh - 112, combo + ' 连击 · ×' + multiplier(), '#ffb9d1');
+    }
+  }
+
+  function updateGame(dt){
+    remaining -= dt;
+    if (remaining <= 0){ remaining = 0; updateGameHud(); endGame(); return; }
+    boost = Math.max(0, boost - dt);
+    if (keys.left) player.target -= 250 * dt;
+    if (keys.right) player.target += 250 * dt;
+    player.target = Math.max(player.w / 2, Math.min(gw - player.w / 2, player.target));
+    player.x += (player.target - player.x) * Math.min(1, dt * 15);
+
+    spawnIn -= dt;
+    if (spawnIn <= 0){
+      spawnItem();
+      spawnIn = Math.max(.43, .67 - (20 - remaining) * .011) * rand(.86, 1.14);
+    }
+
+    for (var i = gameItems.length - 1; i >= 0; i--){
+      var it = gameItems[i];
+      it.y += it.vy * dt;
+      it.x += it.vx * dt;
+      it.rot += it.vr * dt;
+      if (it.x < it.r || it.x > gw - it.r) it.vx *= -1;
+      var hit = it.y + it.r >= gh - 86 && it.y - it.r < gh - 38 && Math.abs(it.x - player.x) < player.w / 2 + it.r * .55;
+      if (hit){
+        catchItem(it);
+        gameItems.splice(i, 1);
+      } else if (it.y - it.r > gh){
+        if (it.kind === 'gift') combo = 0;
+        gameItems.splice(i, 1);
+      }
+    }
+
+    for (var j = gameParts.length - 1; j >= 0; j--){
+      var p = gameParts[j];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 85 * dt; p.life -= dt;
+      if (p.life <= 0) gameParts.splice(j, 1);
+    }
+    for (var k = gameFloaters.length - 1; k >= 0; k--){
+      var f = gameFloaters[k];
+      f.y -= 32 * dt; f.life -= dt;
+      if (f.life <= 0) gameFloaters.splice(k, 1);
+    }
+    updateGameHud();
+  }
+
+  function gameFrame(now){
+    if (!gameRunning) return;
+    var dt = Math.min(.04, Math.max(0, (now - gameLast) / 1000));
+    gameLast = now;
+    updateGame(dt);
+    drawGame();
+    if (gameRunning) gameRAF = requestAnimationFrame(gameFrame);
+  }
+
+  function endGame(){
+    gameRunning = false;
+    if (score > bestScore){
+      bestScore = score;
+      try { localStorage.setItem('ais-birthday-star-best', String(bestScore)); } catch (e) {}
+    }
+    document.getElementById('gameFinalScore').textContent = score;
+    document.getElementById('gameBest').textContent = '最高纪录 ' + bestScore;
+    var title = '星光热身完成';
+    var text = '礼物已经装好，再来一次会更顺手。';
+    if (score >= 800){
+      title = '银河级好运收藏家';
+      text = '这一整年的好运，都被你接住了。';
+    } else if (score >= 500){
+      title = '闪闪发光的寿星';
+      text = '连击很漂亮，今天的运气站在你这边。';
+    } else if (score >= 250){
+      title = '好运收藏家';
+      text = '好手感！金色的生日星光也属于你。';
+    }
+    document.getElementById('gameResultTitle').textContent = title;
+    document.getElementById('gameResultText').textContent = text;
+    clearTimeout(resultTimer);
+    resultTimer = setTimeout(function(){
+      if (!gameRunning && gameLayer.classList.contains('open')) gameResult.classList.remove('is-hidden');
+    }, 280);
+  }
+
+  function startGame(){
+    clearTimeout(resultTimer);
+    cancelAnimationFrame(gameRAF);
+    if (!gw || !gh) sizeGame();
+    score = 0; combo = 0; remaining = 20; spawnIn = .25; boost = 0;
+    gameItems = []; gameParts = []; gameFloaters = [];
+    player.x = player.target = gw / 2;
+    keys.left = keys.right = false;
+    gameIntro.classList.add('is-hidden');
+    gameResult.classList.add('is-hidden');
+    updateGameHud();
+    gameRunning = true;
+    gameLast = performance.now();
+    gameRAF = requestAnimationFrame(gameFrame);
+  }
+
+  function openGame(){
+    cancelAnimationFrame(gameRAF);
+    clearTimeout(resultTimer);
+    gameRunning = false;
+    score = 0; combo = 0; remaining = 20; boost = 0;
+    gameItems = []; gameParts = []; gameFloaters = [];
+    gameIntro.classList.remove('is-hidden');
+    gameResult.classList.add('is-hidden');
+    gameLayer.classList.add('open');
+    gameLayer.setAttribute('aria-hidden', 'false');
+    updateGameHud();
+    requestAnimationFrame(function(){
+      sizeGame();
+      document.getElementById('closeGame').focus();
+    });
+  }
+
+  function closeGame(){
+    gameRunning = false;
+    cancelAnimationFrame(gameRAF);
+    clearTimeout(resultTimer);
+    keys.left = keys.right = false;
+    gameLayer.classList.remove('open');
+    gameLayer.setAttribute('aria-hidden', 'true');
+    playGameBtn.focus();
+  }
+
+  function pointPlayer(e){
+    if (!gameRunning) return;
+    var rect = gameCanvas.getBoundingClientRect();
+    player.target = Math.max(player.w / 2, Math.min(gw - player.w / 2, e.clientX - rect.left));
+  }
+
+  playGameBtn.addEventListener('click', openGame);
+  document.getElementById('closeGame').addEventListener('click', closeGame);
+  document.getElementById('gameDone').addEventListener('click', closeGame);
+  document.getElementById('startGame').addEventListener('click', startGame);
+  document.getElementById('restartGame').addEventListener('click', startGame);
+  gameScreen.addEventListener('pointerdown', function(e){
+    pointPlayer(e);
+    if (gameRunning) gameScreen.setPointerCapture(e.pointerId);
+  });
+  gameScreen.addEventListener('pointermove', function(e){
+    if (e.pointerType === 'mouse' || e.buttons) pointPlayer(e);
+  });
+  window.addEventListener('keydown', function(e){
+    if (!gameLayer.classList.contains('open')) return;
+    if (e.key === 'Escape'){ closeGame(); return; }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') keys.left = true; else keys.right = true;
+    }
+  });
+  window.addEventListener('keyup', function(e){
+    if (e.key === 'ArrowLeft') keys.left = false;
+    if (e.key === 'ArrowRight') keys.right = false;
+  });
+  window.addEventListener('resize', sizeGame);
 
   /* ================= 启动 ================= */
   resize();
