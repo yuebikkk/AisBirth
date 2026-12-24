@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#07061a" />
+<title>iyi ki doğdun · Ais</title>
+<style>
+  :root{
+    --ink:#f6eeff;
+    --gold:#ffdca8;
+    --pink:#ff9fc4;
+    --violet:#b79bff;
+    --serif-cn:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+    --serif-en:Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    background:#07061a;
+    color:var(--ink);
+    font-family:var(--sans);
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-font-smoothing:antialiased;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  /* ---------- 背景层 ---------- */
+  #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;}
+  body::before{
+    content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(900px 620px at 50% 118%, rgba(120,72,200,.40), transparent 62%),
+      radial-gradient(720px 520px at 12% -12%, rgba(255,120,170,.22), transparent 62%),
+      radial-gradient(720px 520px at 92% 2%, rgba(90,140,255,.20), transparent 60%);
+  }
+  .vignette{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 50%, transparent 42%, rgba(3,2,12,.6) 100%);
+  }
+  #fx{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;display:block;}
+
+  /* ---------- 场景 ---------- */
+  #stage{position:fixed;inset:0;z-index:2;}
+  .scene{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:calc(30px + env(safe-area-inset-top)) 26px calc(72px + env(safe-area-inset-bottom));
+    text-align:center;
+    opacity:0;visibility:hidden;
+    transform:translateY(20px) scale(.99);
+    transition:opacity .8s cubic-bezier(.22,.9,.24,1), transform .8s cubic-bezier(.22,.9,.24,1), visibility 0s linear .8s;
+  }
+  .scene.is-active{
+    opacity:1;visibility:visible;transform:none;
+    transition:opacity .8s cubic-bezier(.22,.9,.24,1), transform .8s cubic-bezier(.22,.9,.24,1), visibility 0s;
+  }
+
+  .fade{opacity:0;}
+  .scene.is-active .fade{
+    animation:rise .9s cubic-bezier(.2,.8,.2,1) both;
+    animation-delay:var(--d,0s);
+  }
+  @keyframes rise{
+    from{opacity:0;transform:translateY(16px);filter:blur(7px);}
+    to{opacity:1;transform:none;filter:blur(0);}
+  }
+
+  /* ---------- 通用元素 ---------- */
+  .btn{
+    appearance:none;-webkit-appearance:none;
+    border:0;cursor:pointer;
+    font-family:inherit;
+    font-size:15px;letter-spacing:.14em;
+    color:#1c1026;
+    padding:15px 32px;
+    border-radius:999px;
+    background:linear-gradient(135deg,#ffe6b3 0%,#ffb9d1 52%,#c8b0ff 100%);
+    box-shadow:0 12px 34px rgba(255,150,200,.28), inset 0 0 0 1px rgba(255,255,255,.35);
+    transition:filter .2s ease, box-shadow .3s ease;
+    margin-top:44px;
+  }
+  .btn:active{filter:brightness(.93);}
+  .link{
+    appearance:none;-webkit-appearance:none;
+    background:none;border:0;cursor:pointer;
+    font-family:inherit;
+    color:rgba(255,255,255,.42);
+    font-size:13px;letter-spacing:.12em;
+    padding:12px 18px;margin-top:14px;
+    transition:color .3s ease;
+  }
+  .link:hover{color:rgba(255,255,255,.8);}
+
+  .dots{
+    position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));
+    display:flex;justify-content:center;gap:8px;z-index:4;pointer-events:none;
+  }
+  .dots span{
+    width:5px;height:5px;border-radius:99px;
+    background:rgba(255,255,255,.2);
+    transition:width .5s ease, background .5s ease;
+  }
+  .dots span.on{width:18px;background:rgba(255,220,170,.85);}
+
+  .scene-hint{
+    position:absolute;left:0;right:0;
+    bottom:calc(50px + env(safe-area-inset-bottom));
+    font-size:12px;letter-spacing:.2em;
+    color:rgba(255,255,255,.42);
+    animation:breathe 2.8s ease-in-out infinite;
+  }
+  @keyframes breathe{0%,100%{opacity:.35;}50%{opacity:.9;}}
+
+  /* ---------- 场景 1 ---------- */
+  .eyebrow{
+    font-family:var(--serif-en);
+    font-size:13px;letter-spacing:.3em;
+    color:rgba(255,255,255,.5);
+    margin-bottom:30px;padding-left:.3em;
+  }
+  .tr{
+    font-family:var(--serif-en);
+    font-style:italic;font-weight:500;
+    font-size:clamp(52px,17.5vw,104px);
+    line-height:.96;letter-spacing:-.015em;
+    background:linear-gradient(178deg,#ffffff 0%,#ffe6bd 44%,#ff9fc4 100%);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 0 42px rgba(255,150,190,.35));
+  }
+  .tr-note{
+    margin-top:32px;
+    font-family:var(--serif-cn);
+    font-size:clamp(14px,3.9vw,17px);
+    line-height:2.05;letter-spacing:.14em;
+    color:rgba(255,255,255,.62);
+  }
+  .tr-note em{font-style:normal;color:var(--gold);}
+
+  /* ---------- 场景 2 ---------- */
+  .lines{max-width:420px;width:100%;}
+  .line{
+    font-family:var(--serif-cn);
+    font-size:clamp(20px,5.9vw,30px);
+    line-height:1.72;letter-spacing:.07em;
+    color:#fff;margin-bottom:24px;
+    opacity:0;transform:translateY(14px);filter:blur(8px);
+    transition:opacity .9s ease, filter .9s ease, transform .9s cubic-bezier(.2,.8,.2,1);
+  }
+  .line.is-shown{opacity:1;transform:none;filter:blur(0);}
+  .line.is-shown.dim{opacity:.34;filter:blur(.6px);}
+  .hl{color:var(--gold);}
+
+  /* ---------- 场景 3：蛋糕 ---------- */
+  .wish-title{
+    font-family:var(--serif-cn);
+    font-size:clamp(26px,7.6vw,38px);
+    letter-spacing:.1em;color:#fff;
+    text-shadow:0 0 34px rgba(255,180,120,.35);
+  }
+  .wish-sub{
+    margin-top:14px;
+    font-size:12px;letter-spacing:.24em;
+    color:rgba(255,255,255,.42);
+  }
+  .cake-wrap{
+    position:relative;
+    display:flex;justify-content:center;
+    margin:44px 0 26px;
+    cursor:pointer;
+  }
+  .glow{
+    position:absolute;left:50%;top:-58px;
+    width:280px;height:280px;border-radius:50%;
+    transform:translate(-50%,0);
+    background:radial-gradient(circle, rgba(255,190,90,.32) 0%, rgba(255,140,60,.11) 40%, transparent 70%);
+    filter:blur(4px);
+    pointer-events:none;
+    animation:glowPulse 2.6s ease-in-out infinite;
+    transition:opacity .6s ease;
+  }
+  .glow.off{opacity:0;animation:none;}
+  @keyframes glowPulse{
+    0%,100%{opacity:.78;transform:translate(-50%,0) scale(1);}
+    50%{opacity:1;transform:translate(-50%,0) scale(1.07);}
+  }
+  .cake{
+    position:relative;
+    display:flex;flex-direction:column;align-items:center;
+    filter:drop-shadow(0 24px 34px rgba(0,0,0,.5));
+  }
+  .flame{
+    position:relative;z-index:10;
+    width:28px;height:38px;
+    border:0;background:none;padding:0;cursor:pointer;
+    display:flex;align-items:flex-end;justify-content:center;
+    margin-bottom:-5px;
+    filter:drop-shadow(0 0 10px rgba(255,180,80,.95)) drop-shadow(0 0 28px rgba(255,130,40,.6));
+    transition:opacity .5s ease, transform .5s ease, filter .5s ease;
+  }
+  .flame i{
+    display:block;width:15px;height:25px;
+    background:radial-gradient(ellipse at 50% 80%, #fffbe6 0%, #ffe07a 36%, #ffa42e 68%, rgba(255,120,20,0) 100%);
+    border-radius:50% 50% 46% 46% / 68% 68% 32% 32%;
+    transform-origin:50% 100%;
+    animation:flick .22s ease-in-out infinite alternate;
+  }
+  @keyframes flick{
+    from{transform:scale(1,1) rotate(-2deg);}
+    to{transform:scale(1.09,.93) rotate(3deg) translateY(-1px);}
+  }
+  .flame.out{opacity:0;transform:scale(.5) translateY(10px);filter:none;}
+  .flame.out i{animation:none;}
+
+  .candle{
+    position:relative;z-index:0;
+    width:14px;height:48px;border-radius:5px 5px 3px 3px;
+    margin-bottom:-10px;
+    background:repeating-linear-gradient(120deg,#fffdf8 0 6px,#ffb3cc 6px 11px);
+    box-shadow:inset -3px 0 5px rgba(120,80,140,.22), 0 0 16px rgba(255,180,90,.25);
+  }
+  .tier{
+    position:relative;
+    border-radius:14px 14px 10px 10px / 16px 16px 10px 10px;
+    box-shadow:inset 0 -10px 16px rgba(0,0,0,.16), inset 0 3px 6px rgba(255,255,255,.3);
+  }
+  .tier::before{
+    content:'';position:absolute;left:0;right:0;top:-10px;height:22px;
+    border-radius:50%;
+    background:radial-gradient(ellipse at 50% 35%, #fffdf8 0%, #fff4e2 55%, #ffe3c6 100%);
+    box-shadow:0 2px 4px rgba(0,0,0,.1);
+  }
+  .t1{width:112px;height:36px;z-index:1;background:linear-gradient(180deg,#fff0d8 0%,#ffd0a4 100%);}
+  .t2{width:158px;height:46px;z-index:2;background:linear-gradient(180deg,#ffc9dd 0%,#f584ab 100%);}
+  .t3{width:204px;height:58px;z-index:3;background:linear-gradient(180deg,#b393ff 0%,#7d5ae0 100%);}
+  .t3::after{
+    content:'';position:absolute;left:14px;top:16px;
+    width:6px;height:6px;border-radius:50%;
+    background:#fff;opacity:.85;z-index:2;
+    box-shadow:24px 10px 0 #fff, 52px -6px 0 #ffd9f0, 78px 12px 0 #fff,
+               100px 0 0 #ffe6b0, 128px 14px 0 #fff, 156px -2px 0 #fff;
+  }
+  .plate{
+    position:relative;z-index:0;
+    width:250px;height:28px;border-radius:50%;
+    margin-top:-12px;
+    background:radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.22), rgba(255,255,255,.04) 62%, transparent 78%);
+    border:1px solid rgba(255,255,255,.12);
+  }
+  .hint{
+    font-size:12px;letter-spacing:.2em;
+    color:rgba(255,255,255,.45);
+    animation:breathe 2.6s ease-in-out infinite;
+  }
+  #toWish{
+    opacity:0;transform:translateY(10px);pointer-events:none;
+    margin-top:26px;
+    transition:opacity .7s ease, transform .7s ease, filter .2s ease;
+  }
+  #toWish.show{opacity:1;transform:none;pointer-events:auto;}
+
+  /* ---------- 场景 4 ---------- */
+  .wish-lead{
+    font-family:var(--serif-cn);
+    font-size:clamp(22px,6.2vw,30px);
+    line-height:1.9;letter-spacing:.1em;
+  }
+  .wish-lead em{font-style:normal;color:var(--gold);}
+  .wish-box{
+    width:100%;max-width:330px;
+    display:flex;flex-direction:column;align-items:center;
+    margin-top:30px;
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  .wish-box.gone{opacity:0 !important;transform:translateY(-10px) scale(.96) !important;pointer-events:none;}
+  textarea{
+    width:100%;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:18px;
+    padding:16px 18px;
+    color:#fff;
+    font-family:inherit;font-size:16px;line-height:1.6;
+    letter-spacing:.04em;text-align:center;
+    resize:none;outline:none;
+    -webkit-appearance:none;appearance:none;
+    transition:border-color .3s ease, background .3s ease;
+  }
+  textarea::placeholder{color:rgba(255,255,255,.32);}
+  textarea:focus{border-color:rgba(255,220,170,.55);background:rgba(255,255,255,.08);}
+  .wish-box .btn{margin-top:18px;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-6px);}
+    40%{transform:translateX(6px);}
+    60%{transform:translateX(-4px);}
+    80%{transform:translateX(4px);}
+  }
+  .shake{animation:shake .4s ease;}
+
+  .floating-wish{
+    position:fixed;left:0;top:0;z-index:8;
+    transform:translate(-50%,-50%) scale(1);
+    transition:transform 1.3s cubic-bezier(.35,.02,.2,1), opacity 1.3s ease, filter 1.3s ease;
+    pointer-events:none;
+    max-width:78vw;
+    padding:10px 20px;border-radius:999px;
+    font-family:var(--serif-cn);
+    font-size:15px;letter-spacing:.06em;
+    color:#ffe9b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background:rgba(255,220,150,.10);
+    border:1px solid rgba(255,220,150,.35);
+    box-shadow:0 0 30px rgba(255,200,120,.35);
+    opacity:0;
+  }
+
+  /* ---------- 场景 5 ---------- */
+  .final-kicker{
+    font-family:var(--serif-en);font-style:italic;
+    font-size:clamp(18px,5vw,24px);
+    color:var(--gold);
+    margin-bottom:26px;letter-spacing:.02em;
+  }
+  .final{
+    font-family:var(--serif-cn);font-weight:400;
+    font-size:clamp(30px,8.6vw,46px);
+    line-height:1.56;letter-spacing:.12em;
+    color:#fff;
+    text-shadow:0 0 54px rgba(255,170,210,.38);
+  }
+  .final-sub{
+    margin-top:34px;
+    font-size:13px;letter-spacing:.2em;line-height:2.2;
+    color:rgba(255,255,255,.45);
+  }
+  .final-by{
+    margin-top:26px;
+    font-family:var(--serif-en);
+    font-style:italic;
+    font-size:14px;letter-spacing:.1em;
+    color:rgba(255,220,170,.6);
+  }
+
+  @media (max-height:640px){
+    .cake-wrap{margin:26px 0 16px;}
+    .cake{transform:scale(.86);transform-origin:50% 100%;}
+    .btn{margin-top:28px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .flame i, .glow, .scene-hint, .hint{animation:none;}
+  }
+</style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <div class="vignette"></div>
+
+  <main id="stage">
+
+    <!-- 场景 1 · 封面 -->
+    <section class="scene is-active" id="s1">
+      <p class="eyebrow fade">to Ais</p>
+      <h1 class="tr fade" style="--d:.12s">iyi ki<br>doğdun</h1>
+      <p class="tr-note fade" style="--d:.45s">
+        土耳其语里的「生日快乐」<br>
+        直译过来，是<em>「幸好你出生了」</em>
+      </p>
+      <button class="btn fade" id="openBtn" style="--d:.8s">打开~</button>
+    </section>
+
+    <!-- 场景 2 · 逐句祝福 -->
+    <section class="scene" id="s2">
+      <div class="lines">
+        <p class="line">幸好你出生了。</p>
+        <p class="line">光是你的出生，<br>就是值得庆祝的一件事啦。</p>
+        <p class="line">过生日，是为了提醒你——</p>
+        <p class="line">你的到来，<br>是给<span class="hl">世界的礼物</span>。</p>
+      </div>
+      <p class="scene-hint" id="s2Hint">轻点屏幕，继续</p>
+    </section>
+
+    <!-- 场景 3 · 许愿 / 蛋糕 -->
+    <section class="scene" id="s3">
+      <p class="wish-title fade">开来许愿吧，主人公</p>
+      <p class="wish-sub fade" style="--d:.12s">蜡烛已经点好了</p>
+      <div class="cake-wrap" id="cakeWrap">
+        <div class="glow" id="glow"></div>
+        <div class="cake" id="cake">
+          <button class="flame" id="flame" aria-label="吹灭蜡烛"><i></i></button>
+          <div class="candle"></div>
+          <div class="tier t1"></div>
+          <div class="tier t2"></div>
+          <div class="tier t3"></div>
+          <div class="plate"></div>
+        </div>
+      </div>
+      <p class="hint" id="blowHint">轻点烛火，吹灭它</p>
+      <button class="btn" id="toWish">许愿w ✦</button>
+    </section>
+
+    <!-- 场景 4 · 写愿望 -->
+    <section class="scene" id="s4">
+      <p class="wish-lead fade">写下来<br><em>夜空会记得</em></p>
+      <div class="wish-box fade" id="wishBox" style="--d:.2s">
+        <textarea id="wishInput" rows="2" maxlength="40" placeholder="写下你的愿望…"></textarea>
+        <button class="btn" id="sendWish">许愿！ ✦</button>
+        
+        <p class="final-sub fade" style="--d:.5s">许愿的内容不会上传哦</p>
+      </div>
+      <button class="link fade" id="skipWish" style="--d:.55s">这次先不写</button>
+    </section>
+
+    <!-- 场景 5 · 结尾 -->
+    <section class="scene" id="s5">
+      <p class="final-kicker fade">iyi ki doğdun</p>
+      <h2 class="final fade" style="--d:.15s">你的到来<br>是给世界的礼物</h2>
+      <p class="final-sub fade" style="--d:.5s">Ais · Happy Birthday<br>很高兴认识你</p>
+      <p class="final-by fade" style="--d:.72s">by yuebi</p>
+      <button class="link fade" id="replay" style="--d:.95s">再看一遍 ✦</button>
+    </section>
+
+  </main>
+
+  <div class="dots" id="dots"><span></span><span></span><span></span><span></span><span></span></div>
+  <canvas id="fx"></canvas>
+
+<script>
+(function(){
+  'use strict';
+  var TAU = Math.PI * 2;
+  function rand(a, b){ return a + Math.random() * (b - a); }
+  function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+  /* ================= 画布与星空 ================= */
+  var sky = document.getElementById('sky');
+  var fx = document.getElementById('fx');
+  var sctx = sky.getContext('2d');
+  var fctx = fx.getContext('2d');
+  var W = 0, H = 0, DPR = 1;
+  var stars = [], motes = [];
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    [sky, fx].forEach(function(c){
+      c.width = Math.round(W * DPR);
+      c.height = Math.round(H * DPR);
+      c.style.width = W + 'px';
+      c.style.height = H + 'px';
+    });
+    sctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildSky();
+  }
+
+  function buildSky(){
+    stars = [];
+    var n = Math.min(240, Math.round(W * H / 5200));
+    var palette = ['#ffffff', '#ffe9c4', '#cfe0ff', '#ffd9ef'];
+    for (var i = 0; i < n; i++){
+      var big = Math.random() < 0.08;
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: big ? rand(1.3, 2.0) : rand(0.4, 1.1),
+        a: big ? rand(0.75, 0.95) : rand(0.25, 0.75),
+        ph: rand(0, TAU),
+        sp: rand(0.6, 2.0),
+        c: pick(palette),
+        big: big
+      });
+    }
+    motes = [];
+    for (var j = 0; j < 18; j++){
+      motes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: rand(0.8, 1.8),
+        vy: rand(0.05, 0.2),
+        vx: rand(-0.1, 0.1),
+        a: rand(0.1, 0.35),
+        ph: rand(0, TAU)
+      });
+    }
+  }
+
+  function drawSky(now){
+    var t = (now || 0) / 1000;
+    sctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++){
+      var s = stars[i];
+      var tw = 0.6 + 0.4 * Math.sin(t * s.sp + s.ph);
+      sctx.globalAlpha = s.a * tw;
+      sctx.fillStyle = s.c;
+      sctx.beginPath();
+      sctx.arc(s.x, s.y, s.r, 0, TAU);
+      sctx.fill();
+      if (s.big){
+        sctx.globalAlpha = s.a * tw * 0.32;
+        sctx.fillRect(s.x - s.r * 4, s.y - 0.5, s.r * 8, 1);
+        sctx.fillRect(s.x - 0.5, s.y - s.r * 4, 1, s.r * 8);
+      }
+    }
+    for (var k = 0; k < motes.length; k++){
+      var m = motes[k];
+      m.y -= m.vy;
+      m.x += m.vx;
+      if (m.y < -10){ m.y = H + 10; m.x = Math.random() * W; }
+      sctx.globalAlpha = m.a * (0.6 + 0.4 * Math.sin(t * 1.2 + m.ph));
+      sctx.fillStyle = '#ffe6c2';
+      sctx.beginPath();
+      sctx.arc(m.x, m.y, m.r, 0, TAU);
+      sctx.fill();
+    }
+    sctx.globalAlpha = 1;
+  }
+
+  /* ================= 粒子特效 ================= */
+  var parts = [];
+  var COLORS = ['#ffd28a', '#ff9fc4', '#c4a7ff', '#9fd6ff', '#fff3c4', '#ffb07a'];
+
+  function spark(x, y, opt){
+    opt = opt || {};
+    var n = opt.n || 60;
+    var speed = opt.speed || 5;
+    for (var i = 0; i < n; i++){
+      var a = (i / n) * TAU + rand(-0.12, 0.12);
+      var v = speed * (0.35 + Math.random() * 0.65);
+      var life = Math.round(rand(42, 82));
+      parts.push({
+        t: 'spark',
+        x: x, y: y,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        g: 0.045, fr: 0.962,
+        r: rand(1.1, 2.5),
+        c: opt.colors ? pick(opt.colors) : pick(COLORS),
+        life: life, maxLife: life
+      });
+    }
+    parts.push({ t: 'spark', x: x, y: y, vx: 0, vy: 0, g: 0, fr: 1, r: rand(14, 20), c: '#fff3d0', life: 10, maxLife: 10 });
+  }
+
+  function firework(x, y, colors){
+    spark(x, y, { n: 70, speed: 5.4, colors: colors });
+    setTimeout(function(){
+      spark(x + rand(-50, 50), y + rand(-40, 25), { n: 36, speed: 3.2, colors: colors });
+    }, 200);
+  }
+
+  function confetti(x, y, n, up){
+    n = n || 40;
+    up = up || 6;
+    for (var i = 0; i < n; i++){
+      var life = Math.round(rand(100, 180));
+      parts.push({
+        t: 'confetti',
+        x: x + rand(-34, 34),
+        y: y + rand(-12, 12),
+        vx: rand(-2.6, 2.6),
+        vy: rand(-up, -up * 0.25),
+        g: 0.12, fr: 0.99,
+        rot: rand(0, TAU), vr: rand(-0.25, 0.25),
+        w: rand(5, 9), h: rand(8, 16),
+        c: pick(COLORS),
+        life: life, maxLife: life
+      });
+    }
+  }
+
+  function fallConfetti(n){
+    for (var i = 0; i < n; i++){
+      parts.push({
+        t: 'confetti',
+        x: rand(0, W), y: rand(-60, -10),
+        vx: rand(-0.7, 0.7), vy: rand(0.5, 1.8),
+        g: 0.02, fr: 0.995,
+        rot: rand(0, TAU), vr: rand(-0.12, 0.12),
+        w: rand(4, 8), h: rand(7, 14),
+        c: pick(COLORS),
+        life: 420, maxLife: 420
+      });
+    }
+  }
+
+  function smoke(x, y){
+    for (var i = 0; i < 14; i++){
+      var life = Math.round(rand(50, 95));
+      parts.push({
+        t: 'smoke',
+        x: x + rand(-3, 3), y: y - rand(0, 6),
+        vx: rand(-0.35, 0.35), vy: rand(-1.1, -0.5),
+        g: -0.005, fr: 0.995,
+        r: rand(3, 6),
+        c: '#d9d2ff',
+        life: life, maxLife: life
+      });
+    }
+  }
+
+  function drawFx(){
+    fctx.clearRect(0, 0, W, H);
+    if (!parts.length) return;
+    fctx.globalCompositeOperation = 'lighter';
+    for (var i = parts.length - 1; i >= 0; i--){
+      var p = parts[i];
+      p.vy += p.g;
+      p.vx *= p.fr;
+      p.vy *= p.fr;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life--;
+      if (p.life <= 0 || p.y > H + 120 || p.x < -120 || p.x > W + 120){
+        parts.splice(i, 1);
+        continue;
+      }
+      var k = p.life / p.maxLife;
+      if (p.t === 'spark'){
+        fctx.globalAlpha = Math.max(0, Math.min(1, k * 1.25));
+        fctx.fillStyle = p.c;
+        fctx.beginPath();
+        fctx.arc(p.x, p.y, p.r * (0.3 + 0.7 * k), 0, TAU);
+        fctx.fill();
+      } else if (p.t === 'confetti'){
+        p.rot += p.vr;
+        var flip = Math.abs(Math.cos(p.rot * 0.9));
+        fctx.save();
+        fctx.globalAlpha = Math.min(1, k * 2);
+        fctx.translate(p.x, p.y);
+        fctx.rotate(p.rot);
+        fctx.fillStyle = p.c;
+        fctx.fillRect(-p.w / 2, -(p.h * flip) / 2, p.w, Math.max(1.2, p.h * flip));
+        fctx.restore();
+      } else if (p.t === 'smoke'){
+        fctx.globalAlpha = 0.10 * k;
+        fctx.fillStyle = p.c;
+        fctx.beginPath();
+        fctx.arc(p.x, p.y, p.r * (2 - k), 0, TAU);
+        fctx.fill();
+      }
+    }
+    fctx.globalAlpha = 1;
+    fctx.globalCompositeOperation = 'source-over';
+  }
+
+  function frame(now){
+    drawSky(now);
+    drawFx();
+    requestAnimationFrame(frame);
+  }
+
+  /* ================= 场景切换 ================= */
+  var scenes = [].slice.call(document.querySelectorAll('.scene'));
+  var dots = [].slice.call(document.getElementById('dots').children);
+  var cur = 0;
+
+  function show(i){
+    cur = i;
+    scenes.forEach(function(s, k){
+      var on = (k === i);
+      s.classList.toggle('is-active', on);
+      if (on){
+        var fades = [].slice.call(s.querySelectorAll('.fade'));
+        fades.forEach(function(el){ el.style.animation = 'none'; });
+        void s.offsetWidth;
+        fades.forEach(function(el){ el.style.animation = ''; });
+      }
+    });
+    dots.forEach(function(d, k){ d.classList.toggle('on', k === i); });
+    if (i === 4){
+      startFinale();
+      setTimeout(function(){
+        if (cur === 4) firework(W * 0.5, H * 0.24, ['#ffd28a', '#ffb3cc', '#fff3c4']);
+      }, 700);
+    }
+  }
+
+  /* ================= 场景 1 → 2 ================= */
+  var s2 = document.getElementById('s2');
+  var s2Lines = [].slice.call(s2.querySelectorAll('.line'));
+  var s2Hint = document.getElementById('s2Hint');
+  var lineIdx = -1;
+
+  function advanceLines(){
+    if (cur !== 1) return;
+    if (lineIdx >= s2Lines.length - 1){
+      show(2);
+      return;
+    }
+    lineIdx++;
+    s2Lines.forEach(function(el, k){
+      el.classList.toggle('is-shown', k <= lineIdx);
+      el.classList.toggle('dim', k < lineIdx);
+    });
+    if (lineIdx === s2Lines.length - 1){
+      s2Hint.textContent = '轻点屏幕，去看生日蛋糕 ✦';
+    } else {
+      s2Hint.textContent = '轻点屏幕，继续';
+    }
+  }
+
+  document.getElementById('openBtn').addEventListener('click', function(){
+    show(1);
+    lineIdx = -1;
+    s2Lines.forEach(function(l){ l.classList.remove('is-shown', 'dim'); });
+    s2Hint.textContent = '轻点屏幕，继续';
+    setTimeout(advanceLines, 520);
+  });
+
+  s2.addEventListener('click', advanceLines);
+
+  /* ================= 场景 3 · 吹蜡烛 ================= */
+  var flame = document.getElementById('flame');
+  var glow = document.getElementById('glow');
+  var cakeWrap = document.getElementById('cakeWrap');
+  var cake = document.getElementById('cake');
+  var blowHint = document.getElementById('blowHint');
+  var toWish = document.getElementById('toWish');
+  var blown = false;
+
+  function blowOut(){
+    if (blown || cur !== 2) return;
+    blown = true;
+    flame.classList.add('out');
+    glow.classList.add('off');
+
+    var fr = flame.getBoundingClientRect();
+    smoke(fr.left + fr.width / 2, fr.top + fr.height * 0.45);
+
+    setTimeout(function(){
+      var cr = cake.getBoundingClientRect();
+      confetti(cr.left + cr.width / 2, cr.top + 40, 46, 7);
+      firework(W * 0.28, H * 0.30, ['#ffd28a', '#ffb3cc', '#fff3c4']);
+      firework(W * 0.72, H * 0.24, ['#c4a7ff', '#9fd6ff', '#ffd28a']);
+    }, 380);
+
+    blowHint.textContent = '愿望已经准备好了';
+    blowHint.style.animation = 'none';
+    setTimeout(function(){ toWish.classList.add('show'); }, 320);
+  }
+
+  cakeWrap.addEventListener('click', blowOut);
+
+  toWish.addEventListener('click', function(){
+    var wishBox = document.getElementById('wishBox');
+    wishBox.classList.remove('gone');
+    show(3);
+  });
+
+  /* ================= 场景 4 · 许愿 ================= */
+  var input = document.getElementById('wishInput');
+  var sendBtn = document.getElementById('sendWish');
+  var skipWish = document.getElementById('skipWish');
+  var wishBox = document.getElementById('wishBox');
+  var sending = false;
+
+  function sendWishFlow(text){
+    sending = true;
+    var r = input.getBoundingClientRect();
+    var cx = r.left + r.width / 2;
+    var cy = r.top + r.height / 2;
+    var ty = H * 0.30;
+    var dy = ty - cy;
+
+    var el = document.createElement('div');
+    el.className = 'floating-wish';
+    el.textContent = text;
+    el.style.left = cx + 'px';
+    el.style.top = cy + 'px';
+    el.style.transform = 'translate(-50%,-50%) scale(1)';
+    el.style.opacity = '0';
+    document.body.appendChild(el);
+
+    input.blur();
+    wishBox.classList.add('gone');
+
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        el.style.opacity = '1';
+        el.style.transform = 'translate(-50%,-50%) translateY(' + dy + 'px) scale(.42)';
+      });
+    });
+
+    setTimeout(function(){
+      el.remove();
+      firework(W * 0.5, ty, ['#ffd28a', '#ffb3cc', '#fff3c4', '#c4a7ff']);
+      confetti(W * 0.5, ty, 30, 5);
+      setTimeout(function(){ firework(W * 0.24, ty - 40, ['#9fd6ff', '#c4a7ff']); }, 420);
+      setTimeout(function(){ firework(W * 0.76, ty + 20, ['#ffb07a', '#ffd28a']); }, 700);
+    }, 1350);
+
+    setTimeout(function(){ show(4); }, 2500);
+  }
+
+  sendBtn.addEventListener('click', function(){
+    if (sending) return;
+    var text = input.value.trim();
+    if (!text){
+      input.classList.remove('shake');
+      void input.offsetWidth;
+      input.classList.add('shake');
+      return;
+    }
+    sendWishFlow(text);
+  });
+
+  skipWish.addEventListener('click', function(){ show(4); });
+
+  /* ================= 结尾 · 持续烟花 ================= */
+  var finaleId = null;
+  function startFinale(){
+    if (finaleId) return;
+    finaleId = setInterval(function(){
+      if (cur !== 4 || document.hidden) return;
+      firework(rand(W * 0.12, W * 0.88), rand(H * 0.10, H * 0.38));
+      if (Math.random() < 0.45) fallConfetti(10);
+    }, 2200);
+  }
+
+  /* ================= 重播 ================= */
+  document.getElementById('replay').addEventListener('click', function(){
+    blown = false;
+    sending = false;
+    flame.classList.remove('out');
+    glow.classList.remove('off');
+    toWish.classList.remove('show');
+    blowHint.textContent = '轻点烛火，吹灭它';
+    blowHint.style.animation = '';
+    wishBox.classList.remove('gone');
+    input.value = '';
+    lineIdx = -1;
+    s2Lines.forEach(function(l){ l.classList.remove('is-shown', 'dim'); });
+    s2Hint.textContent = '轻点屏幕，继续';
+    parts.length = 0;
+    show(0);
+  });
+
+  /* ================= 启动 ================= */
+  resize();
+  var rt = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt);
+    rt = setTimeout(resize, 150);
+  });
+  requestAnimationFrame(frame);
+  dots[0].classList.add('on');
+})();
+</script>
+</body>
+</html>
